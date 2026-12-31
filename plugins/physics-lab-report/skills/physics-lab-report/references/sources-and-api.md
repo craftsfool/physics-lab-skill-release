@@ -1,4 +1,4 @@
-# 资料和鉴权API
+# 资料与 API
 
 ## 来源优先级
 
@@ -6,7 +6,7 @@
 
 ## 接入
 
-维护者私下提供HTTPS API端点、API令牌、实验ID和允许的模块。运行环境设置 `PHYSICS_LAB_API_URL`（完整 `/api/reference` URL）及 `PHYSICS_LAB_API_TOKEN`。部署启用Vercel平台保护时，还需维护者私下提供 `PHYSICS_LAB_DEPLOYMENT_BYPASS`，客户端通过请求头提交；它只用于穿过平台保护，不能替代用户API令牌或绕过资料权限与配额。凭据经私密配置/环境注入，不放命令参数、对话、报告或版本库；客户端不需要任何Blob/Redis/GitHub服务端密钥。
+选择在线资料后直接使用内置 HTTPS 接口，按公网 IP 限额。自托管时可通过 `PHYSICS_LAB_API_URL` 指定以 `/api/reference` 结尾的 HTTPS 地址。
 
 ```
 python3 scripts/fetch_reference.py --experiment polarization --library textbook --topic theory
@@ -14,9 +14,9 @@ python3 scripts/fetch_reference.py --experiment polarization --library textbook 
 
 请求字段：`experiment` 为维护者分配的短ID，`library` 为 `textbook` 或 `senior`，`topic` 为 `purpose/theory/instruments/procedure/data_processing/uncertainty/questions/discussion`。每次仅一模块，不提供自由文本提示、URL、路径、分页、原文件下载或目录枚举。
 
-输出包含 `schema_version`、`experiment`、`library`、`topic`、`version`、`summary`、`key_points`、`formulas`、`figures`（图注与文字说明）、`sources`、`retrieved_at`。来源只有可引用的标题及页码，不含内部路径。401/403要求合法授权，429等待配额恢复或联系维护者；不换令牌/身份绕过限制。5xx可稍后一次重试，同时推进无需资料的部分。
+输出包含 `schema_version`、`experiment`、`library`、`topic`、`version`、`summary`、`key_points`、`formulas`、`figures`（图注与文字说明）、`sources`、`retrieved_at`。来源只有可引用的标题及页码，不含内部路径。401 时检查临时预览是否过期，403 时说明该内容未开放。429 时按提示等待额度恢复。服务异常可稍后重试一次，期间可继续处理本地数据。
 
-用户本地路线：记录其给出的文件/目录，定位对应章节，不上传原始数据和本地材料。没有API配置时先询问用户选择配置令牌或使用本地/无参考资料；答复前不创建目录，不自动回退搜索维护者库。用户选择后按环境说明执行；私密配置接入令牌，不在聊天中索取或打印。
+用户选择本地资料时，仅在指定范围定位章节。未确认来源前不创建资料目录，不搜索维护者资料库。
 
 ## 响应与缓存边界
 
@@ -28,6 +28,6 @@ python3 scripts/fetch_reference.py --experiment polarization --library textbook 
 
 此规则是客户端/工作流约束，不是DRM；服务端只能控制返回的内容和配额。响应进入模型后，平台对话与工具记录可能保留内容，安装者也能修改客户端；不能宣称平台完全无痕或绝对不可复制。
 
-## 设备和章节入口
+## 教材章节
 
-新增 [设备签名与章节原文预览](device-and-chapters.md)：设备 Key 查询摘要仍不落盘；章节原文通过专门的短时浏览器会话阅读。原文预览有独立权限，不受摘要字符长度上限约束，也不能保证无法保存或复制。资料来源不再依赖 KOOK 或 OpenAI Client ID。
+见 [在线资料与章节](device-and-chapters.md)。

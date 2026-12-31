@@ -8,7 +8,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-MODES = ('device', 'api', 'local', 'none')
+MODES = ('api', 'local', 'none')
 
 
 def default_path():
@@ -28,9 +28,11 @@ def read_state(path):
     value = json.loads(path.read_text(encoding='utf-8'))
     if (not isinstance(value, dict) or set(value) != {'schema_version', 'introduced_at', 'reference_mode'}
             or value['schema_version'] != 1
-            or value['reference_mode'] not in (*MODES, None)
+            or value['reference_mode'] not in (*MODES, 'device', None)
             or not isinstance(value['introduced_at'], (str, type(None)))):
         raise ValueError('Invalid onboarding state; do not infer reference authorization.')
+    if value['reference_mode'] == 'device':
+        value['reference_mode'] = 'api'
     return value
 
 
@@ -46,7 +48,7 @@ def update(path, action, reference_mode=None):
         state['introduced_at'] = state['introduced_at'] or datetime.now(timezone.utc).isoformat()
     elif action == 'choose-source':
         if reference_mode not in MODES:
-            raise ValueError('Choose device, api, local or none explicitly.')
+            raise ValueError('Choose api, local or none explicitly.')
         state['reference_mode'] = reference_mode
     elif action != 'reset':
         raise ValueError('Unknown state action.')

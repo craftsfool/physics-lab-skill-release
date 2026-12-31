@@ -28,7 +28,7 @@ def find_tool(name, extra=()):
 
 def inspect(project=None, env=None, local_materials=False):
     env=os.environ if env is None else env
-    api=bool(env.get('PHYSICS_LAB_API_URL') and env.get('PHYSICS_LAB_API_TOKEN'))
+    api=bool(env.get('PHYSICS_LAB_API_URL'))
     tools={name:find_tool(name) for name in ['xelatex','lualatex','tectonic','kpsewhich','tlmgr','matlab','octave','node']}
     if not tools['matlab']:
         candidates=[*Path('/Applications').glob('MATLAB*.app/bin/matlab')] if platform.system()=='Darwin' else []
@@ -41,14 +41,12 @@ def inspect(project=None, env=None, local_materials=False):
         project=Path(project)
         for name in ['教材','前人智慧']:
             p=project/name; p.mkdir(parents=True,exist_ok=True); folders.append(str(p))
-    config_base=Path(env.get('APPDATA',Path.home()/'AppData/Roaming')) if platform.system()=='Windows' else Path(env.get('XDG_CONFIG_HOME',Path.home()/'.config'))
-    device_file=Path(env.get('PHYSICS_LAB_DEVICE_CONFIG',config_base/'physics-lab-report/device.json'))
     return {'system':platform.system(),'api_configured':api,'tools':tools,'python_modules':modules,
-            'device_credential_present':device_file.is_file() and not device_file.is_symlink(),
+            'online_access':'ip',
             'local_material_folders':folders,
             'reference_mode':'local' if local_materials else ('api_configured' if api else 'awaiting_user_choice'),
             'requires_reference_choice':not api and not local_materials,
-            'reference_question':('未检测到资料API配置。你希望登记设备领取30天资料 Key、配置已有API令牌，还是使用本地资料（也可不提供参考资料继续）？令牌请通过私密配置输入，不要粘贴到对话中。' if not api and not local_materials else None),
+            'reference_question':('想用免注册的在线资料、自己的本地材料，还是暂不使用参考资料？' if not api and not local_materials else None),
             'latex_available':bool(tools['xelatex'] or tools['lualatex'] or tools['tectonic']),
             'matlab_available':bool(tools['matlab']),
             'matlab_alternatives':['MATLAB Online: https://matlab.mathworks.com/','Python: numpy/scipy/pandas/matplotlib','Excel: formulas, scatter charts and regression','GNU Octave: check toolbox and export compatibility']}
@@ -98,7 +96,7 @@ def install_latex():
     return {'status':'installed','xelatex':engine,'packages_verified_by_install':PACKAGES,'chinese_formula_compile_verified':True}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--project',type=Path);p.add_argument('--local-materials',action='store_true',help='Use only after the user explicitly chooses local/no-reference mode; creates empty material folders.');p.add_argument('--install-latex',action='store_true');p.add_argument('--installation-plan',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--project',type=Path);p.add_argument('--local-materials',action='store_true',help='Use only after the user explicitly chooses local mode; creates empty material folders.');p.add_argument('--install-latex',action='store_true');p.add_argument('--installation-plan',action='store_true');a=p.parse_args()
     try:
         if a.installation_plan: result=installation_plan()
         elif a.install_latex: result=install_latex()
