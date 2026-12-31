@@ -21,7 +21,7 @@
 
 ## 安装
 
-当前版本为 **v0.2.4**，插件代码已采用MIT许可开源。无需申请GitHub仓库权限，在 Codex 中发送：
+当前版本为 **v0.2.5**，插件代码已采用MIT许可开源。无需申请GitHub仓库权限，在 Codex 中发送：
 
 > 请从 GitHub 仓库 craftsfool/physics-lab-skill-release 添加插件源，安装其中的“大学物理实验报告”插件，然后带我完成首次设置。
 
@@ -34,7 +34,7 @@ codex plugin add physics-lab-report@physics-lab-private
 
 已经添加插件源的电脑可以使用 [安装入口](codex://plugins/install/physics-lab-report?marketplace=physics-lab-private)。首次安装后打开新聊天，选择“大学物理实验报告”。
 
-在线资料免注册，同一公网 IP 共享每分钟 10 次、每天 100 次的额度。也可直接使用自己的教材和实验记录。已经安装过旧技能时，旧文件会保留，新功能请选择插件本身。
+在线资料免注册，每台设备每分钟 10 次、每天 100 次，同一公网 IP 合计每分钟 100 次、每天 1,000 次。也可直接使用自己的教材和实验记录。已经安装过旧技能时，旧文件会保留，新功能请选择插件本身。
 
 ## 分享给同学
 
@@ -50,7 +50,7 @@ codex plugin add physics-lab-report@physics-lab-private
 
 ## 下载与更新
 
-- [v0.2.4 安装包](https://github.com/craftsfool/physics-lab-skill-release/releases/tag/v0.2.4)
+- [v0.2.5 安装包](https://github.com/craftsfool/physics-lab-skill-release/releases/tag/v0.2.5)
 - [v0.2.0](https://github.com/craftsfool/physics-lab-skill-release/releases/tag/v0.2.0) 与 [旧技能 v0.1.8](https://github.com/craftsfool/physics-lab-skill-release/releases/tag/v0.1.8) 保留。
 
 通过插件源安装后可更新到新版。安装包内不包含教材原文、资料库或个人凭据。

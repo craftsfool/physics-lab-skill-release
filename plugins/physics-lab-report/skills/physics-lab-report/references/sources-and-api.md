@@ -6,7 +6,7 @@
 
 ## 接入
 
-选择在线资料后直接使用内置 HTTPS 接口，按公网 IP 限额。自托管时可通过 `PHYSICS_LAB_API_URL` 指定以 `/api/reference` 结尾的 HTTPS 地址。
+选择在线资料后直接使用内置 HTTPS 接口，按设备 UUID 和公网 IP 双重限额。自托管时可通过 `PHYSICS_LAB_API_URL` 指定以 `/api/reference` 结尾的 HTTPS 地址。
 
 ```
 python3 scripts/fetch_reference.py --experiment polarization --library textbook --topic theory

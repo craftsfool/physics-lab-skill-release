@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fetch one authorized reference module; standard library only."""
-import argparse, json, os, re, sys
+import argparse, hashlib, json, os, re, sys, tempfile, uuid
+from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.parse import urlsplit, urlunsplit
 from urllib.error import HTTPError, URLError
@@ -18,6 +19,41 @@ def endpoint(value):
         raise ValueError('Use an HTTPS endpoint ending in /api/reference without credentials, query or fragment.')
     return value
 
+def device_id(url):
+    """One random installation ID per API origin. Never read hardware identifiers."""
+    if os.name == 'nt':
+        base = Path(os.environ.get('APPDATA') or Path.home() / 'AppData/Roaming')
+    else:
+        base = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
+    folder = base / 'physics-lab-report'
+    origin = urlsplit(url).netloc.lower()
+    suffix = '' if origin == urlsplit(DEFAULT_URL).netloc else '-' + hashlib.sha256(origin.encode()).hexdigest()[:20]
+    path = folder / ('device-id' + suffix)
+    try:
+        if not base.is_absolute() or folder.is_symlink() or path.is_symlink():
+            raise ValueError('Invalid device configuration path.')
+        if not path.exists():
+            folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+            # Publish a complete private file without replacing another process's ID.
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as staged:
+                staged.write(str(uuid.uuid4()).encode('ascii'))
+            try:
+                os.link(staged.name, path)
+            except FileExistsError:
+                pass
+            finally:
+                os.unlink(staged.name)
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('Invalid device configuration path.')
+        with path.open('rb') as f:
+            value = f.read(37)
+        if not re.fullmatch(rb'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', value):
+            raise ValueError('Invalid device ID file. Check the physics-lab-report configuration directory.')
+        return value.decode('ascii')
+    except OSError:
+        # Read-only environments share the legacy per-IP allowance. Never rotate IDs on each call.
+        return None
+
 def post_json(url, token, payload, opener=None, protection_bypass=None):
     if token and not re.fullmatch(r'plr_[A-Za-z0-9_-]{43}', token):
         raise ValueError('Missing or invalid API credential.')
@@ -29,6 +65,9 @@ def post_json(url, token, payload, opener=None, protection_bypass=None):
         if not re.fullmatch(r'[A-Za-z0-9_-]{16,256}',protection_bypass):
             raise ValueError('Invalid deployment access configuration.')
         headers['x-vercel-protection-bypass']=protection_bypass
+    identity = device_id(url)
+    if identity:
+        headers['X-Physics-Device-Id'] = identity
     req=Request(url,data=body,headers=headers,method='POST')
     try:
         with (opener or build_opener(NoRedirect())).open(req,timeout=20) as response:
@@ -40,7 +79,9 @@ def post_json(url, token, payload, opener=None, protection_bypass=None):
         if error.code == 429:
             delay = (error.headers or {}).get('Retry-After', '')
             suffix = f'，请在 {delay} 秒后重试' if re.fullmatch('[0-9]{1,5}', delay) else ''
-            raise ValueError('HTTP 429 当前公网 IP 的资料请求已达限额' + suffix + '。') from None
+            scope = (error.headers or {}).get('X-Quota-Scope')
+            label = '当前设备' if scope == 'device' and identity else '当前公网 IP'
+            raise ValueError('HTTP 429 ' + label + ' 的资料请求已达限额' + suffix + '。') from None
         raise ValueError('Reference API returned HTTP '+str(error.code)+'.') from None
     except (URLError,TimeoutError):
         raise ValueError('Reference API unavailable.') from None

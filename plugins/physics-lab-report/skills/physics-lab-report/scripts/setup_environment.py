@@ -42,7 +42,7 @@ def inspect(project=None, env=None, local_materials=False):
         for name in ['教材','前人智慧']:
             p=project/name; p.mkdir(parents=True,exist_ok=True); folders.append(str(p))
     return {'system':platform.system(),'api_configured':api,'tools':tools,'python_modules':modules,
-            'online_access':'ip',
+            'online_access':'device_and_ip',
             'local_material_folders':folders,
             'reference_mode':'local' if local_materials else ('api_configured' if api else 'awaiting_user_choice'),
             'requires_reference_choice':not api and not local_materials,
